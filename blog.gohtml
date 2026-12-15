@@ -19,24 +19,25 @@
   <link rel="icon" type="image/png" sizes="512x512" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="alternate" type="application/rss+xml" title="Melonlorrd's Blog" href="/rss.xml">
+  <script>{{ .LookJS }}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap">
   <link rel="stylesheet" href="style.css?v={{ .CSSVersion }}">
 </head>
 
 <body>
+  <canvas class="scene scene-post" aria-hidden="true"></canvas>
   <main class="wrap">
     <nav class="bar">
       <a class="avatar" href="index.html" aria-label="Home"><img src="favicon.svg" alt="" width="28" height="28"></a>
       <a class="name" href="index.html">melonlorrd</a>
-      <a class="rss" href="/rss.xml">rss</a>
+      <a class="rss label" href="/rss.xml">rss</a>
     </nav>
 
     <article>
       <header class="post-head">
         <h1>{{ .Title }}</h1>
-        <p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time> · {{ .ReadingTime }} min read</p>
+        <p class="meta label"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time> · {{ .ReadingTime }} min read</p>
       </header>
 
       <div class="prose">
@@ -46,15 +47,15 @@
 
     {{ if or .Older .Newer }}
     <section class="more" aria-label="More posts">
-      <h2 class="section-label">keep reading</h2>
+      <h2 class="section-label label">keep reading<span class="rule" aria-hidden="true"></span></h2>
       <ul class="posts">
-        {{ with .Older }}<li><a href="{{ .Slug }}.html"><span class="t">{{ .Title }}</span><span class="m">← older · {{ .Date.Format "Jan 2, 2006" }}</span></a></li>{{ end }}
-        {{ with .Newer }}<li><a href="{{ .Slug }}.html"><span class="t">{{ .Title }}</span><span class="m">newer → · {{ .Date.Format "Jan 2, 2006" }}</span></a></li>{{ end }}
+        {{ with .Older }}<li><a href="{{ .Slug }}.html"><span class="t">{{ .Title }}</span><span class="rule" aria-hidden="true"></span><span class="m label">← older · {{ .Date.Format "Jan 2, 2006" }}</span></a></li>{{ end }}
+        {{ with .Newer }}<li><a href="{{ .Slug }}.html"><span class="t">{{ .Title }}</span><span class="rule" aria-hidden="true"></span><span class="m label">newer → · {{ .Date.Format "Jan 2, 2006" }}</span></a></li>{{ end }}
       </ul>
     </section>
     {{ end }}
 
-    <footer class="foot">
+    <footer class="foot label">
       <p><a href="index.html">all posts</a> · <a href="/rss.xml">rss</a></p>
     </footer>
   </main>
@@ -63,10 +64,50 @@
     if (document.querySelector('pre.mermaid')) {
       const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.esm.min.mjs');
       const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const look = window.__look;
+      if (look) await document.fonts.ready;
+      const p = look && (dark ? look.dark : look.light);
       mermaid.initialize({
         startOnLoad: false,
-        theme: dark ? 'dark' : 'neutral',
-        fontFamily: 'Lato, system-ui, -apple-system, sans-serif',
+        theme: p ? 'base' : (dark ? 'dark' : 'neutral'),
+        fontFamily: look ? look.body : 'system-ui, -apple-system, sans-serif',
+        themeVariables: p ? {
+          darkMode: dark,
+          background: p.bg,
+          fontFamily: look.body,
+          primaryColor: p.soft,
+          primaryBorderColor: p.accent,
+          primaryTextColor: p.text,
+          secondaryColor: p.code,
+          secondaryBorderColor: p.rind,
+          secondaryTextColor: p.text,
+          tertiaryColor: p.bg,
+          tertiaryBorderColor: p.border,
+          tertiaryTextColor: p.text,
+          lineColor: p.muted,
+          textColor: p.text,
+          mainBkg: p.soft,
+          nodeBorder: p.accent,
+          clusterBkg: p.code,
+          clusterBorder: p.border,
+          edgeLabelBackground: p.bg,
+          actorBkg: p.soft,
+          actorBorder: p.accent,
+          actorTextColor: p.text,
+          actorLineColor: p.muted,
+          signalColor: p.text,
+          signalTextColor: p.text,
+          labelBoxBkgColor: p.code,
+          labelBoxBorderColor: p.border,
+          labelTextColor: p.text,
+          loopTextColor: p.text,
+          noteBkgColor: p.code,
+          noteBorderColor: p.rind,
+          noteTextColor: p.text,
+          activationBkgColor: p.code,
+          activationBorderColor: p.accent,
+          sequenceNumberColor: p.bg,
+        } : undefined,
       });
       await mermaid.run({ querySelector: 'pre.mermaid' });
     }

@@ -58,6 +58,7 @@ type PostPage struct {
 	Blog
 	BaseURL    string
 	CSSVersion string
+	LookJS     template.JS
 	Newer      *Blog
 	Older      *Blog
 }
@@ -72,6 +73,7 @@ type IndexData struct {
 	BuildDate  string
 	BuildTZ    string
 	CSSVersion string
+	LookJS     template.JS
 }
 
 func main() {
@@ -81,10 +83,15 @@ func main() {
 	cssVersion, err := writeStylesheet(buildDir)
 	must(err)
 
+	// Inlined into every page so the generated look is applied before first paint.
+	lookSrc, err := os.ReadFile("look.js")
+	must(err)
+	look := template.JS(lookSrc)
+
 	blogs := loadBlogs()
 
-	renderBlogs(buildDir, blogs, cssVersion)
-	renderIndex(buildDir, blogs, cssVersion)
+	renderBlogs(buildDir, blogs, cssVersion, look)
+	renderIndex(buildDir, blogs, cssVersion, look)
 	renderRSS(buildDir, blogs)
 }
 
@@ -297,11 +304,11 @@ func renderBody(md goldmark.Markdown, src []byte) string {
 	return strings.TrimSpace(buf.String())
 }
 
-func renderBlogs(outDir string, blogs []Blog, cssVersion string) {
+func renderBlogs(outDir string, blogs []Blog, cssVersion string, look template.JS) {
 	tmpl := template.Must(template.ParseFiles("blog.gohtml"))
 
 	for i, b := range blogs {
-		page := PostPage{Blog: b, BaseURL: baseURL, CSSVersion: cssVersion}
+		page := PostPage{Blog: b, BaseURL: baseURL, CSSVersion: cssVersion, LookJS: look}
 		if i > 0 {
 			page.Newer = &blogs[i-1]
 		}
@@ -315,7 +322,7 @@ func renderBlogs(outDir string, blogs []Blog, cssVersion string) {
 	}
 }
 
-func renderIndex(outDir string, blogs []Blog, cssVersion string) {
+func renderIndex(outDir string, blogs []Blog, cssVersion string, look template.JS) {
 	tmpl := template.Must(template.ParseFiles("index.gohtml"))
 
 	var years []YearGroup
@@ -335,6 +342,7 @@ func renderIndex(outDir string, blogs []Blog, cssVersion string) {
 		BuildDate:  time.Now().In(ist).Format("2006.01.02"),
 		BuildTZ:    "GMT+5:30",
 		CSSVersion: cssVersion,
+		LookJS:     look,
 	}))
 	f.Close()
 }
