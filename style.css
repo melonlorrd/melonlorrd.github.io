@@ -1,12 +1,5 @@
-/* melonlorrd. One identity: paper, flesh, rind and seed, set in Recursive.
+/* melonlorrd. One identity: paper, flesh, rind and seed, set in IBM Plex Sans and Mono.
    look.js only changes how it is lit. These defaults are noon, for no-JS readers. */
-
-@font-face {
-  font-family: "Recursive";
-  src: url("fonts/recursive.woff2") format("woff2");
-  font-weight: 300 800;
-  font-display: swap;
-}
 
 :root {
   --bg: #faf7ef;
@@ -20,16 +13,15 @@
   --img-bg: transparent;
 
   --wght: 410;
-  --casl-body: 0.03;
-  --casl-head: 0.2;
-  --casl-code: 0;
+  --head-wght: 615;
+  --head-wdth: 100%;
   --seed-tilt: 0deg;
   --seeds: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 10'%3E%3Cpath d='M5 1C7.6 3.4 8.2 6.6 5 9.2C1.8 6.6 2.4 3.4 5 1Z' transform='translate(-1 0) rotate(-18 5 5)'/%3E%3Cpath d='M5 1C7.6 3.4 8.2 6.6 5 9.2C1.8 6.6 2.4 3.4 5 1Z' transform='translate(18 0)'/%3E%3Cpath d='M5 1C7.6 3.4 8.2 6.6 5 9.2C1.8 6.6 2.4 3.4 5 1Z' transform='translate(37 0) rotate(18 5 5)'/%3E%3C/svg%3E");
   --seed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 1C7.6 3.4 8.2 6.6 5 9.2C1.8 6.6 2.4 3.4 5 1Z'/%3E%3C/svg%3E");
 
-  --sans: "Recursive", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: "Recursive", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --measure: 37rem;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --measure: 36rem;
   --gutter: 1.25rem;
 
   color-scheme: light dark;
@@ -60,8 +52,7 @@ body {
   color: var(--text);
   font-family: var(--sans);
   font-weight: var(--wght);
-  font-variation-settings: "CASL" var(--casl-body), "MONO" 0;
-  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  font-size: clamp(0.9375rem, 0.92rem + 0.1vw, 1rem);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -73,9 +64,7 @@ strong, b { font-weight: calc(var(--wght) + 260); }
 /* Monospace voice for small print: dates, labels, the footer. */
 .label, .meta, .section-label, .foot, .posts .m, .links, .bar .rss, figcaption {
   font-family: var(--mono);
-  font-variation-settings: "CASL" var(--casl-body), "MONO" 1;
-  font-size: 0.8125rem;
-  letter-spacing: -0.01em;
+  font-size: 0.78rem;
 }
 
 .wrap {
@@ -99,9 +88,9 @@ a {
 a:hover { color: var(--accent); text-decoration-thickness: 2.5px; }
 
 h1, h2, h3, h4 {
-  font-variation-settings: "CASL" var(--casl-head), "MONO" 0;
-  font-weight: 680;
-  letter-spacing: -0.015em;
+  font-weight: var(--head-wght);
+  font-stretch: var(--head-wdth);
+  letter-spacing: -0.01em;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -139,7 +128,7 @@ h1, h2, h3, h4 {
 }
 .bar .avatar { width: 1.75rem; }
 .bar a { text-decoration: none; }
-.bar .name { font-weight: 620; font-variation-settings: "CASL" var(--casl-head), "MONO" 0; }
+.bar .name { font-weight: var(--head-wght); font-stretch: var(--head-wdth); }
 .bar .rss { margin-left: auto; color: var(--muted); }
 .bar .rss:hover { color: var(--accent); }
 
@@ -147,7 +136,7 @@ h1, h2, h3, h4 {
 
 .intro { padding-top: max(3.5rem, env(safe-area-inset-top)); }
 .intro .avatar { width: 3.5rem; margin-bottom: 1.5rem; }
-.intro h1 { font-size: 1.75rem; line-height: 1.15; margin: 0 0 1rem; }
+.intro h1 { font-size: 1.6rem; line-height: 1.15; margin: 0 0 1rem; }
 .intro p { margin: 0 0 1.25rem; max-width: 33rem; }
 
 .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
@@ -175,13 +164,13 @@ h1, h2, h3, h4 {
 }
 .posts .m { color: var(--muted); white-space: nowrap; }
 .posts .t { line-height: 1.4; }
-.posts .rt { color: var(--muted); font-family: var(--mono); font-variation-settings: "CASL" var(--casl-body), "MONO" 1; font-size: 0.75rem; margin-left: 0.4rem; white-space: nowrap; }
+.posts .rt { color: var(--muted); font-family: var(--mono); font-size: 0.72rem; margin-left: 0.4rem; white-space: nowrap; }
 .posts a:hover .t { color: var(--accent); }
 
 /* Post */
 
 .post-head { padding-top: 3rem; margin-bottom: 2.25rem; }
-.post-head h1 { font-size: 1.875rem; line-height: 1.15; margin: 0 0 0.75rem; text-wrap: balance; }
+.post-head h1 { font-size: 1.7rem; line-height: 1.15; margin: 0 0 0.75rem; text-wrap: balance; }
 .meta { margin: 0; color: var(--muted); }
 
 .prose { overflow-wrap: break-word; }
@@ -200,7 +189,7 @@ h1, h2, h3, h4 {
 .prose h4 { font-size: 1em; }
 
 .prose ol { padding-left: 1.4em; }
-.prose ol li::marker { color: var(--rind); font-family: var(--mono); font-variation-settings: "MONO" 1; font-size: 0.85em; }
+.prose ol li::marker { color: var(--rind); font-family: var(--mono); font-size: 0.85em; }
 .prose ul { list-style: none; padding-left: 1.4em; }
 .prose ul > li { position: relative; }
 .prose ul > li::before {
@@ -240,7 +229,6 @@ h1, h2, h3, h4 {
 
 .prose code, .prose pre {
   font-family: var(--mono);
-  font-variation-settings: "CASL" var(--casl-code), "MONO" 1;
   font-weight: 400;
 }
 .prose code { font-size: 0.86em; background: var(--code-bg); border-radius: 4px; padding: 0.1em 0.3em; }

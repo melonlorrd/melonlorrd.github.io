@@ -107,8 +107,9 @@
   };
   const light = palette(false), dark = palette(true);
 
-  // Type: Recursive's casual axis loosens up as the light goes, crisp at midday.
-  const casl = clamp(0.06 + 0.55 * (1 - day) + 0.2 * warm);
+  // Type: headings are full and square at midday, and get lighter and narrower
+  // (Plex Sans width axis) as the light goes. Body text only thins a little.
+  const hush = clamp(0.06 + 0.55 * (1 - day) + 0.2 * warm);
 
   // Melon seeds: list bullets and the section break, tilted per post.
   const svgUrl = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
@@ -121,10 +122,10 @@
     "--bg": hex(p.bg), "--text": hex(p.text), "--muted": hex(p.muted), "--accent": hex(p.accent),
     "--accent-soft": hex(p.soft), "--rind": hex(p.rind), "--border": hex(p.border), "--code-bg": hex(p.code),
     "--img-bg": isDark ? hex(light.bg) : "transparent",
-    "--wght": Math.round((isDark ? 380 : 410) - 25 * (1 - day)),
+    "--wght": Math.round((isDark ? 385 : 410) - 30 * (1 - day)),
   });
   const vars = {
-    "--casl-body": f(casl * 0.55), "--casl-head": f(clamp(casl + 0.15)), "--casl-code": f(casl * 0.4),
+    "--head-wght": Math.round(620 - 90 * hush), "--head-wdth": f(100 - 12 * hush, 1) + "%",
     "--seed-tilt": tilt + "deg", "--seeds": seeds,
   };
   const style = document.createElement("style");
@@ -163,8 +164,8 @@
   const pal = (p) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, hex(v)]));
   window.__look = {
     light: pal(light), dark: pal(dark),
-    body: '"Recursive", system-ui, sans-serif',
-    dials: { day, warm, ripe, summer, casl, nudge },
+    body: '"IBM Plex Sans", system-ui, sans-serif',
+    dials: { day, warm, ripe, summer, hush, nudge },
     sky: { tz, lat, lon, elev, ha, phase },
   };
 })();
