@@ -80,10 +80,11 @@ func main() {
 	must(os.RemoveAll(buildDir))
 	must(os.MkdirAll(buildDir, 0755))
 	must(syncAttachments(buildDir))
+	must(copyDir("fonts", filepath.Join(buildDir, "fonts")))
 	cssVersion, err := writeStylesheet(buildDir)
 	must(err)
 
-	// Inlined into every page so the generated look is applied before first paint.
+	// Inlined into every page so the light is set before first paint.
 	lookSrc, err := os.ReadFile("look.js")
 	must(err)
 	look := template.JS(lookSrc)
@@ -499,6 +500,26 @@ func syncAttachments(outDir string) error {
 		}
 		return copyFile(path, filepath.Join(outDir, filepath.Base(path)))
 	})
+}
+
+// copyDir copies the files directly inside src (no subdirectories) into dst.
+func copyDir(src, dst string) error {
+	entries, err := os.ReadDir(src)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(dst, 0755); err != nil {
+		return err
+	}
+	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
+		if err := copyFile(filepath.Join(src, e.Name()), filepath.Join(dst, e.Name())); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func copyFile(srcPath, dstPath string) error {

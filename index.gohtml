@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>melonlorrd</title>
   <meta name="description" content="Mahaprasad's corner of the internet. Writing about Infrastructure and Systems Engineering.">
-  <meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121614" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#faf7ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161b18" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Mahaprasad · melonlorrd">
   <meta property="og:description" content="Writing about Infrastructure and Systems Engineering.">
@@ -18,13 +18,11 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="alternate" type="application/rss+xml" title="Melonlorrd's Blog" href="/rss.xml">
   <script>{{ .LookJS }}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v={{ .CSSVersion }}">
 </head>
 
 <body>
-  <canvas class="scene" aria-hidden="true"></canvas>
   <main class="wrap">
     <header class="intro">
       <a class="avatar" href="index.html" aria-label="melonlorrd"><img src="favicon.svg" alt="" width="56" height="56"></a>
@@ -41,14 +39,13 @@
 
     <section class="writing" aria-label="Writing">
       {{ range .Years }}
-      <h2 class="section-label label">{{ .Year }}<span class="rule" aria-hidden="true"></span></h2>
+      <h2 class="section-label label">{{ .Year }}</h2>
       <ul class="posts">
         {{ range .Blogs }}
         <li>
           <a href="{{ .Slug }}.html">
-            <span class="t">{{ .Title }}</span>
-            <span class="rule" aria-hidden="true"></span>
-            <span class="m label"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2" }}</time> · {{ .ReadingTime }} min</span>
+            <span class="m"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 02" }}</time></span>
+            <span class="t">{{ .Title }}<span class="rt">{{ .ReadingTime }} min</span></span>
           </a>
         </li>
         {{ end }}
@@ -59,6 +56,7 @@
     <footer class="foot label">
       <p>built with Go, Markdown &amp; questionable decisions</p>
       <p>last built {{ .BuildDate }} from {{ .BuildTZ }}</p>
+      <p class="sky" hidden><svg viewBox="0 0 24 12" aria-hidden="true"></svg><span></span></p>
     </footer>
   </main>
 </body>
