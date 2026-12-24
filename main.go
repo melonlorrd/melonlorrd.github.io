@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"crypto/sha256"
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
@@ -24,11 +23,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	chromahtml "github.com/alecthomas/chroma/v2/formatters/html"
-	"github.com/alecthomas/chroma/v2/styles"
-
 	"github.com/yuin/goldmark"
-	highlighting "github.com/yuin/goldmark-highlighting/v2"
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
 	"github.com/yuin/goldmark/parser"
@@ -51,16 +46,14 @@ type Blog struct {
 	Summary     string
 	ReadingTime int
 	HTML        template.HTML
-	FeedHTML    string // for RSS readers: no highlighting markup, absolute URLs
+	FeedHTML    string // for RSS readers: absolute URLs, diagrams as images
 }
 
 type PostPage struct {
 	Blog
-	BaseURL    string
-	CSSVersion string
-	LookJS     template.JS
-	Newer      *Blog
-	Older      *Blog
+	BaseURL string
+	Newer   *Blog
+	Older   *Blog
 }
 
 type YearGroup struct {
@@ -69,29 +62,18 @@ type YearGroup struct {
 }
 
 type IndexData struct {
-	Years      []YearGroup
-	BuildDate  string
-	BuildTZ    string
-	CSSVersion string
-	LookJS     template.JS
+	Years []YearGroup
 }
 
 func main() {
 	must(os.RemoveAll(buildDir))
 	must(os.MkdirAll(buildDir, 0755))
 	must(syncAttachments(buildDir))
-	cssVersion, err := writeStylesheet(buildDir)
-	must(err)
-
-	// Inlined into every page so the light is set before first paint.
-	lookSrc, err := os.ReadFile("look.js")
-	must(err)
-	look := template.JS(lookSrc)
 
 	blogs := loadBlogs()
 
-	renderBlogs(buildDir, blogs, cssVersion, look)
-	renderIndex(buildDir, blogs, cssVersion, look)
+	renderBlogs(buildDir, blogs)
+	renderIndex(buildDir, blogs)
 	renderRSS(buildDir, blogs)
 }
 
@@ -149,18 +131,9 @@ func imageSize(dest string) (int, int, bool) {
 	return cfg.Width, cfg.Height, true
 }
 
-func newMarkdown(highlight bool) goldmark.Markdown {
-	exts := []goldmark.Extender{extension.GFM}
-	if highlight {
-		exts = append(exts, highlighting.NewHighlighting(
-			highlighting.WithGuessLanguage(true),
-			// Classes instead of inline styles so the colours can follow the
-			// light/dark theme (see writeStylesheet).
-			highlighting.WithFormatOptions(chromahtml.WithClasses(true)),
-		))
-	}
+func newMarkdown() goldmark.Markdown {
 	return goldmark.New(
-		goldmark.WithExtensions(exts...),
+		goldmark.WithExtensions(extension.GFM),
 		goldmark.WithParserOptions(
 			parser.WithAutoHeadingID(),
 			parser.WithASTTransformers(util.Prioritized(imageAttrs{}, 500)),
@@ -179,8 +152,7 @@ func figures(s string) string {
 func loadBlogs() []Blog {
 	var blogs []Blog
 
-	webMD := newMarkdown(true)
-	feedMD := newMarkdown(false)
+	md := newMarkdown()
 
 	entries, err := os.ReadDir(".")
 	must(err)
@@ -205,11 +177,10 @@ func loadBlogs() []Blog {
 		words := len(strings.Fields(string(src)))
 		src = preprocessMermaid(src)
 
-		title, summary := extractMeta(webMD, src)
+		title, summary := extractMeta(md, src)
 
-		webHTML := figures(renderBody(webMD, src))
-		feedHTML := figures(renderBody(feedMD, src))
-		feedHTML = makeAbsoluteURLs(convertMermaidForRSS(feedHTML), baseURL)
+		body := figures(renderBody(md, src))
+		feedHTML := makeAbsoluteURLs(convertMermaidForRSS(body), baseURL)
 
 		blogs = append(blogs, Blog{
 			Title:       title,
@@ -217,7 +188,7 @@ func loadBlogs() []Blog {
 			Slug:        strings.TrimSuffix(parts[3], ".md"),
 			Summary:     summary,
 			ReadingTime: max(1, (words+110)/220),
-			HTML:        template.HTML(webHTML),
+			HTML:        template.HTML(body),
 			FeedHTML:    feedHTML,
 		})
 	}
@@ -304,11 +275,11 @@ func renderBody(md goldmark.Markdown, src []byte) string {
 	return strings.TrimSpace(buf.String())
 }
 
-func renderBlogs(outDir string, blogs []Blog, cssVersion string, look template.JS) {
+func renderBlogs(outDir string, blogs []Blog) {
 	tmpl := template.Must(template.ParseFiles("blog.gohtml"))
 
 	for i, b := range blogs {
-		page := PostPage{Blog: b, BaseURL: baseURL, CSSVersion: cssVersion, LookJS: look}
+		page := PostPage{Blog: b, BaseURL: baseURL}
 		if i > 0 {
 			page.Newer = &blogs[i-1]
 		}
@@ -322,7 +293,7 @@ func renderBlogs(outDir string, blogs []Blog, cssVersion string, look template.J
 	}
 }
 
-func renderIndex(outDir string, blogs []Blog, cssVersion string, look template.JS) {
+func renderIndex(outDir string, blogs []Blog) {
 	tmpl := template.Must(template.ParseFiles("index.gohtml"))
 
 	var years []YearGroup
@@ -334,49 +305,9 @@ func renderIndex(outDir string, blogs []Blog, cssVersion string, look template.J
 		years[len(years)-1].Blogs = append(years[len(years)-1].Blogs, b)
 	}
 
-	ist := time.FixedZone("IST", 5*3600+30*60)
-
 	f := mustCreate(filepath.Join(outDir, "index.html"))
-	must(tmpl.Execute(f, IndexData{
-		Years:      years,
-		BuildDate:  time.Now().In(ist).Format("2006.01.02"),
-		BuildTZ:    "GMT+5:30",
-		CSSVersion: cssVersion,
-		LookJS:     look,
-	}))
+	must(tmpl.Execute(f, IndexData{Years: years}))
 	f.Close()
-}
-
-// writeStylesheet returns a content hash used as style.css?v=<hash>, so a browser never pairs
-// new HTML with a stale cached stylesheet.
-func writeStylesheet(outDir string) (string, error) {
-	css, err := os.ReadFile("style.css")
-	if err != nil {
-		return "", err
-	}
-
-	var buf bytes.Buffer
-	buf.Write(css)
-
-	formatter := chromahtml.New(chromahtml.WithClasses(true))
-
-	// Each theme is scoped to its own scheme: github-dark has no rule for some
-	// tokens (e.g. punctuation), and unscoped light colours would leak into dark.
-	buf.WriteString("\n/* Syntax highlighting: light */\n@media not (prefers-color-scheme: dark) {\n")
-	if err := formatter.WriteCSS(&buf, styles.Get("github")); err != nil {
-		return "", err
-	}
-	buf.WriteString("}\n\n/* Syntax highlighting: dark */\n@media (prefers-color-scheme: dark) {\n")
-	if err := formatter.WriteCSS(&buf, styles.Get("github-dark")); err != nil {
-		return "", err
-	}
-	buf.WriteString("}\n")
-
-	// Keep our own code background rather than the theme's.
-	buf.WriteString(".prose pre.chroma { background-color: var(--code-bg); color: var(--text); }\n")
-
-	sum := sha256.Sum256(buf.Bytes())
-	return fmt.Sprintf("%x", sum[:4]), os.WriteFile(filepath.Join(outDir, "style.css"), buf.Bytes(), 0644)
 }
 
 var mermaidPreRe = regexp.MustCompile(`(?s)<pre class="mermaid">(.*?)</pre>`)

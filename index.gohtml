@@ -2,11 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>melonlorrd</title>
   <meta name="description" content="Mahaprasad's corner of the internet. Writing about Infrastructure and Systems Engineering.">
-  <meta name="theme-color" content="#faf7ef" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#161b18" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Mahaprasad · melonlorrd">
   <meta property="og:description" content="Writing about Infrastructure and Systems Engineering.">
@@ -17,49 +15,45 @@
   <link rel="icon" type="image/png" sizes="512x512" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="alternate" type="application/rss+xml" title="Melonlorrd's Blog" href="/rss.xml">
-  <script>{{ .LookJS }}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wdth,wght@0,85..100,300..700;1,85..100,300..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
-  <link rel="stylesheet" href="style.css?v={{ .CSSVersion }}">
+  <link href="https://fonts.googleapis.com/css2?family=Iosevka+Charon+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      max-width: 44rem;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+      font-family: "Iosevka Charon Mono", monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    header, footer { text-align: center; }
+    h1 { font-size: 1.5em; }
+    h2 { font-size: 1.1em; text-align: center; margin-top: 2rem; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; gap: 1rem; margin: 0.4rem 0; }
+    time { flex: none; }
+    footer { margin-top: 3rem; }
+  </style>
 </head>
-
 <body>
-  <main class="wrap">
-    <header class="intro">
-      <a class="avatar" href="index.html" aria-label="melonlorrd"><img src="favicon.svg" alt="" width="56" height="56"></a>
+  <header>
+    <h1>Hello, I'm Mahaprasad.</h1>
+    <p>Passionate about Infrastructure and Systems Engineering. Currently working as a Site Reliability Engineer at Juspay. In the quiet hours, I enjoy Music and Sketching.</p>
+    <p><a href="https://github.com/melonlorrd">GitHub</a> | <a href="https://www.linkedin.com/in/mprasadme">LinkedIn</a> | <a href="/rss.xml">RSS</a></p>
+  </header>
 
-      <h1>Hello, I'm Mahaprasad.</h1>
-      <p>Passionate about Infrastructure and Systems Engineering. Currently working as a Site Reliability Engineer at Juspay. In the quiet hours, I enjoy Music and Sketching.</p>
-
-      <ul class="links label">
-        <li><a href="https://github.com/melonlorrd" target="_blank" rel="noopener">GitHub</a></li>
-        <li><a href="https://www.linkedin.com/in/mprasadme" target="_blank" rel="noopener">LinkedIn</a></li>
-        <li><a href="/rss.xml">RSS</a></li>
-      </ul>
-    </header>
-
-    <section class="writing" aria-label="Writing">
-      {{ range .Years }}
-      <h2 class="section-label label">{{ .Year }}</h2>
-      <ul class="posts">
-        {{ range .Blogs }}
-        <li>
-          <a href="{{ .Slug }}.html">
-            <span class="m"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 02" }}</time></span>
-            <span class="t">{{ .Title }}<span class="rt">{{ .ReadingTime }} min</span></span>
-          </a>
-        </li>
-        {{ end }}
-      </ul>
+  <main>
+    {{ range .Years }}
+    <h2>{{ .Year }}</h2>
+    <ul>
+      {{ range .Blogs }}
+      <li><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 02" }}</time> <a href="{{ .Slug }}.html">{{ .Title }}</a></li>
       {{ end }}
-    </section>
-
-    <footer class="foot label">
-      <p>built with Go, Markdown &amp; questionable decisions</p>
-      <p>last built {{ .BuildDate }} from {{ .BuildTZ }}</p>
-      <p class="sky" hidden><svg viewBox="0 0 24 12" aria-hidden="true"></svg><span></span></p>
-    </footer>
+    </ul>
+    {{ end }}
   </main>
+
+  <footer>built with Go, markdown, mermaid.js and hint of laziness</footer>
 </body>
 </html>

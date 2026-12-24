@@ -14,7 +14,7 @@
           pname = "blog-generator";
           version = "0.1.0";
           src = ./.;
-          vendorHash = "sha256-bg9jqQUR5McQrjcnDYWDKn8yNR8B0JheCs+c1dd3a64=";
+          vendorHash = "sha256-Xv4CTILTM7Ys4nlB1CKgrQxUJj4LQz23k9v9dWnhHYE=";
         };
 
         site = pkgs.runCommand "melonlorrd-site" { nativeBuildInputs = [ generator ]; } ''
